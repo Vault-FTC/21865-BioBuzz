@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autonomi.blueAutons;
 
+import static com.pedropathing.api.Paths.line;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -9,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.FieldConstants;
 import org.firstinspires.ftc.teamcode.commandSystem.Command;
 import org.firstinspires.ftc.teamcode.commandSystem.CommandScheduler;
+import org.firstinspires.ftc.teamcode.commandSystem.InstantCommand;
 import org.firstinspires.ftc.teamcode.commandSystem.ParallelCommandGroup;
 import org.firstinspires.ftc.teamcode.commandSystem.SequentialCommandGroup;
 import org.firstinspires.ftc.teamcode.commands.FlowerArmCommand;
@@ -49,6 +52,14 @@ public abstract class BlueAutoTemplate extends LinearOpMode {
     // How long armDown() / armUp() wait for the flower arm to finish moving before the next step starts (ms)
     static final double ARM_DOWN_MS = 650;
     static final double ARM_UP_MS = 800;
+
+    // Flower jiggle (see jiggle()): how many times it rocks back and forth, how far each rock goes (inches), how
+    // much the heading twists each rock (degrees), and how long the intake runs / the jiggle is allowed (ms).
+    // JIGGLE_TIMES = 0 turns the jiggle off in every auto.
+    static final int JIGGLE_TIMES = 2;
+    static final double JIGGLE_IN = 1.5;
+    static final double JIGGLE_TWIST_DEG = 8;
+    static final double JIGGLE_MS = 2000;
 
     // Universal step timeout (ms): any step in autoRoutine() that hasn't finished by then is cancelled (path
     // stopped, intake off) and the route moves on. 0 = off. A step gets a longer cap only when it's set up
@@ -246,6 +257,40 @@ public abstract class BlueAutoTemplate extends LinearOpMode {
     // Raises the flower arm and waits ARM_UP_MS
     protected Command armUp() {
         return new FlowerArmCommand(intake, true, ARM_UP_MS);
+    }
+
+    // Flower jiggle: once the robot is sitting on a flower, it rocks forward and back along its heading and twists
+    // a little while the intake keeps running, to shake loose pollen the first pass missed. It always finishes back
+    // on the flower pose exactly, so the next path (which starts from that pose) still lines up.
+    //   jiggle(flower1)    put it right after the move that drives onto the flower
+    protected Command jiggle(Pose at) {
+        if (JIGGLE_TIMES <= 0) return new InstantCommand(() -> { });   // jiggle turned off
+        double headingDeg = Math.toDegrees(at.heading());
+        double dx = Math.cos(at.heading()) * JIGGLE_IN;
+        double dy = Math.sin(at.heading()) * JIGGLE_IN;
+        Pose forward = poseFactory.of(at.x() + dx, at.y() + dy, headingDeg + JIGGLE_TWIST_DEG);
+        Pose back = poseFactory.of(at.x() - dx, at.y() - dy, headingDeg - JIGGLE_TWIST_DEG);
+
+        // at -> forward -> back -> forward -> back ... -> at
+        java.util.ArrayList<Pose> points = new java.util.ArrayList<>();
+        points.add(at);
+        for (int i = 0; i < JIGGLE_TIMES; i++) {
+            points.add(forward);
+            points.add(back);
+        }
+        points.add(at);
+
+        Command[] rocks = new Command[points.size() - 1];
+        for (int i = 0; i < rocks.length; i++) {
+            Pose from = points.get(i);
+            Pose to = points.get(i + 1);
+            rocks[i] = new FollowPathCommand(follower, line(from, to).linear(from, to), "jiggle");
+        }
+        Command step = new ParallelCommandGroup(
+                new SequentialCommandGroup(rocks),
+                new RunIntakeCommand(intake, JIGGLE_MS));
+        // Capped at JIGGLE_MS (plus a margin): if the rocking runs long it gets cut off and the route moves on
+        return withStepTimeout(step, JIGGLE_MS + STEP_MARGIN_MS);
     }
 
     // Shots. All numbers are optional, and 0 means "use the default":
