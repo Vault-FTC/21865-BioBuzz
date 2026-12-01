@@ -18,22 +18,22 @@ public class CompleteRedAuto extends RedAutoTemplate {
 
     // Poses (protected so an auto that extends this one can use them, e.g. to override one path)
     protected final Pose start = poseFactory.of(59, 8.5, 90);
-    protected final Pose shoot1 = poseFactory.of(59, 20, 90);
+    protected final Pose shoot1 = poseFactory.of(59, 24, 90);
     protected final Pose garden = poseFactory.of(7.5, 5.5, 0);
     protected final Pose gardenControl1 = poseFactory.of(31.5, 5.5, 180);
     protected final Pose pt1Shoot2 = poseFactory.of(28.5, 100.5, 270);
     protected final Pose pt1Shoot2Control1 = poseFactory.of(26.5, 27.4957, 180);
-    protected final Pose pt2Shoot2 = poseFactory.of(61, 120, 270);
+    protected final Pose pt2Shoot2 = poseFactory.of(61, 115, 270);
     protected final Pose pt2Shoot2Control1 = poseFactory.of(61.5, 111.5, 180);
     protected final Pose flower1 = poseFactory.of(49, 127.5, 270);
     protected final Pose flower1Control1 = poseFactory.of(56.5, 121.5, 0);
-    protected final Pose shoot3 = poseFactory.of(59, 120, 270);
+    protected final Pose shoot3 = poseFactory.of(59, 115, 270);
     protected final Pose shoot3Control1 = poseFactory.of(60.0744, 118.824, 0);
     protected final Pose flower2 = poseFactory.of(14, 46, 0);
     protected final Pose flower2Control1 = poseFactory.of(71.9061, 132.971, 0);
     protected final Pose flower2Control2 = poseFactory.of(1.0251, 93.1901, 0);
     protected final Pose flower2Control3 = poseFactory.of(39.1327, 43.127, 0);
-    protected final Pose shoot4 = poseFactory.of(59, 20, 90);
+    protected final Pose shoot4 = poseFactory.of(59, 24, 90);
     protected final Pose park = poseFactory.of(14, 96, 90);
     protected final Pose parkControl1 = poseFactory.of(24.5, 39.5, 0);
 
@@ -48,18 +48,19 @@ public class CompleteRedAuto extends RedAutoTemplate {
         return sequential(
                 new InstantCommand(() -> shooter.setState(Shooter.CaseModes.SHOOT_GATE_CLOSED)),   // flywheels on for the whole auto
                 move(shoot1(), 350),
-                shootCommand(),   // preload shot
+                shootCommand(1076, 0, 0),   // preload shot
                 move(garden(), 1850),
                 move(pt1Shoot2(), 1750),
                 move(pt2Shoot2(), 1250),
-                shootCommand(),
+                shootCommand(1161, 0, 0),
                 armDown(),
                 move(flower1(), 2000),
                 move(shoot3(), 500),
-                shootCommand(),
-                move(flower2(), 5500),   // arm stays down from flower 1
+                shootCommand(1161, 0, 0),
+                armUp(),
+                moveArmUpThenDown(flower2(), 5750, 0.4),   // arm stays down from flower 1
                 move(shoot4(), 2000),
-                shootCommand(),
+                shootCommand(1076, 0, 0),
                 move(park(), ArmMove.UP)   // arm comes up while driving
         );
     }

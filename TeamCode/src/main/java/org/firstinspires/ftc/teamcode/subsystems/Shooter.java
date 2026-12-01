@@ -19,7 +19,7 @@ public class Shooter extends Subsystem {
     private final Servo pollenGate;
     private final Intake intake;
     // Default flywheel target speeds for teleop and autonomous. Change them here to change them everywhere.
-    public static final double POLLEN_SPEED = 1240;   // V3 value (was 1330 for shooting from the wall)
+    public static final double POLLEN_SPEED = 1240;  //1300 // V3 value (was 1330 for shooting from the wall)
     // false: teleop shoots at POLLEN_SPEED from everywhere. true: teleop picks the speed from LUT.java based on
     // the distance to the cell it's aiming at. (The gamepad2 d-pad adjustment is added on top either way.)
     public static final boolean USE_LUT = true;
@@ -34,7 +34,7 @@ public class Shooter extends Subsystem {
     boolean manualGateOpen = false;
     boolean rumbleEnabled = true;   // teleop rumbles when the shooter is up to speed; autos turn this off
     boolean shootReady = false;   // latched once the flywheels reach speed in SHOOT; cleared when leaving SHOOT
-    PIDFCoefficients pollenPIDF = new PIDFCoefficients(180, 0, 0, 12.47); // V3 values (was 180, 0, 0, 12.46 for shooting from the wall at 1330)
+    PIDFCoefficients pollenPIDF = new PIDFCoefficients(211, 0, 0, 12.47); //200, 0, 12.2 // V3 values (was 180, 0, 0, 12.46 for shooting from the wall at 1330)
     Gamepad gamepad1; //what is this?
 
     public Shooter(HardwareMap hardwareMap, Intake intake, Gamepad gamepad) {

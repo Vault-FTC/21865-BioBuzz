@@ -55,6 +55,16 @@ public class FollowerSubsystem extends Subsystem {
         currentPathName = name;
     }
 
+    /** How far along the current path the robot is, 0 (start) to 1 (end). */
+    public double pathProgress() {
+        return follower.parametricCompletion();
+    }
+
+    /** The path being followed right now (or the last one). */
+    public com.pedropathing.paths.Path currentPath() {
+        return follower.currentPath();
+    }
+
     public boolean isBusy() {
         return follower.isBusy();
     }

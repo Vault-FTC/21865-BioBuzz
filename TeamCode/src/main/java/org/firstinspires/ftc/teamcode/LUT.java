@@ -30,9 +30,9 @@ public class LUT {
         LUT lut = new LUT();
         // Tuned 2026-11-18 (copied into both tables; retune each side on its own)
         lut.addSpeed(28.6, 1076);
-        lut.addSpeed(35.3, 1155);
-        lut.addSpeed(43.5, 1256);
-        lut.addSpeed(60.8, 1394);
+        lut.addSpeed(35.3, 1165);
+        lut.addSpeed(43.5, 1265);
+        lut.addSpeed(60.8, 1410);
         return lut;
     }
 

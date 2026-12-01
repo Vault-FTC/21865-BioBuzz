@@ -26,7 +26,7 @@ public class ShooterPIDTuner extends OpMode {
         final DcMotorEx motor;
         double targetVelocity = 0;
         double P = 0;
-        double F = 12.47;
+        double F = 13.65;
 
         final DcMotorEx.Direction direction;
 
@@ -53,7 +53,7 @@ public class ShooterPIDTuner extends OpMode {
     double[] pidStepSizes = {50, 10.0, 1.0, 0.1, 0.01, 0.001, 0.0001};
     int pidStepIndex = 0;
 
-    double[] velocityStepSizes = {10.0, 50.0, 100.0, 500.0, 950.0, 1000.0, 1240};
+    double[] velocityStepSizes = {10.0, 50.0, 100.0, 500.0, 950.0, 1000.0, 1250};
     int velocityStepIndex = 6;
 
     @Override

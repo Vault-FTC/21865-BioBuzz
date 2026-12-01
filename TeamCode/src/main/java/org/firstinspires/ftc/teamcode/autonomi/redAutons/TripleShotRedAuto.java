@@ -32,11 +32,9 @@ public class TripleShotRedAuto extends CompleteRedAuto {
                 shootCommand(),   // shot 1 of 3 into the tipped cell
                 armDown(),
                 move(flower1(), 2000),
-                jiggle(flower1),   // rock on the flower so the intake gets the rest
                 move(shoot3(), 500),
                 shootCommand(),   // shot 2 of 3
-                move(flower2(), 5500),   // arm stays down from flower 1
-                jiggle(flower2),
+                moveArmUpThenDown(flower2(), 5500, 0.4),   // arm stays down from flower 1
                 withStepTimeout(move(shoot4Tipped(), 2000), 5500),   // long drive back, so it gets the same timeout as flower2
                 shootCommand(),   // shot 3 of 3
                 move(parkFromTipped(), ArmMove.UP)   // arm comes up while driving

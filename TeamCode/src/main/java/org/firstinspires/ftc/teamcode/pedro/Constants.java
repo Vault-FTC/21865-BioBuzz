@@ -45,11 +45,13 @@ public class Constants {
     // Hand-measured from the center 2026-11-17:
     //   x = -(12 1/8 - 12 29/32 / 2) = -5.671875   (pod is right of center)
     //   y = 9 31/32 - 7 3/4         = +2.21875    (pod is toward the shooter)
-    // The old tuner values (x +5.6206, y -2.4129) have the same sizes but opposite signs: the tuner ran
-    // while the pod directions were still FORWARD, before both pods were set to REVERSED.
+    // The tuner gave x +5.6206, y -2.4129: nearly the same sizes but opposite signs, because it ran while the
+    // pod directions were still FORWARD, before both pods were set to REVERSED.
+    // In use (2026-11-24): the tuner's sizes with the hand-measured signs (the signs that match REVERSED pods).
+    // Hand-measured values, to go back: x -5.671875, y +2.21875.
     // ---------------------------------------------------------------------------------------------
-    public static final double X_POD_OFFSET_IN = -5.671875;
-    public static final double Y_POD_OFFSET_IN = 2.21875;
+    public static final double X_POD_OFFSET_IN = -5.6206;
+    public static final double Y_POD_OFFSET_IN = 2.4129;
 
     // ---------------------------------------------------------------------------------------------
     // Drivetrain. The directions are from the Mecanum tuner.

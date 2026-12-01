@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.commandSystem.CommandScheduler;
 import org.firstinspires.ftc.teamcode.commandSystem.InstantCommand;
 import org.firstinspires.ftc.teamcode.commandSystem.ParallelCommandGroup;
 import org.firstinspires.ftc.teamcode.commandSystem.SequentialCommandGroup;
+import org.firstinspires.ftc.teamcode.commands.FlowerArmAlongPathCommand;
 import org.firstinspires.ftc.teamcode.commands.FlowerArmCommand;
 import org.firstinspires.ftc.teamcode.commands.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.commands.RunIntakeCommand;
@@ -247,6 +248,23 @@ public abstract class RedAutoTemplate extends LinearOpMode {
         Command step = new ParallelCommandGroup(parts.toArray(new Command[0]));
         // A long intake/arm time gets that time (plus a margin) as its timeout instead of STEP_TIMEOUT_MS
         return withStepTimeout(step, Math.max(intakeMs, armTime) + STEP_MARGIN_MS);
+    }
+
+    // A move where the flower arm goes UP as the path starts, then comes back DOWN once the robot is downAt of the
+    // way along the path (0.7 = 70%, the same 0-to-1 measure as a heading's .linear(start, end, 0.5)).
+    //   moveArmUpThenDown(flower2(), 0.7)          arm only
+    //   moveArmUpThenDown(flower2(), 5750, 0.7)    intake runs for 5750 ms too
+    protected Command moveArmUpThenDown(Path path, double downAt) {
+        return moveArmUpThenDown(path, 0, downAt);
+    }
+
+    protected Command moveArmUpThenDown(Path path, double intakeMs, double downAt) {
+        java.util.ArrayList<Command> parts = new java.util.ArrayList<>();
+        parts.add(follow(follower, path));
+        if (intakeMs > 0) parts.add(new RunIntakeCommand(intake, intakeMs));
+        parts.add(new FlowerArmAlongPathCommand(intake, follower, path, downAt, ARM_DOWN_MS));
+        Command step = new ParallelCommandGroup(parts.toArray(new Command[0]));
+        return withStepTimeout(step, intakeMs + STEP_MARGIN_MS);
     }
 
     // Lowers the flower arm and waits ARM_DOWN_MS, so the next move starts with the arm already down
