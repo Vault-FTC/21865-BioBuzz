@@ -29,11 +29,25 @@ public class Shooter extends Subsystem {
     public static final double POLLEN_GATE_CLOSED = 0.479;
     public static final double POLLEN_GATE_OPEN = 0.4983;
 
+    // Bang-bang + PIDF. When the flywheel is far BELOW its target (spinning up, or the dip right after a shot) it
+    // runs at full power to get back fast. Once it's close, the hub's PIDF (pollenPIDF) takes over and holds the
+    // speed smoothly. It never bangs when the flywheel is too fast: the PIDF slows it down.
+    //   Bang turns ON when the flywheel is more than BANG_ENTER_ERROR ticks/s below target,
+    //   and OFF (back to PIDF) once it's less than BANG_EXIT_ERROR below. The gap between the two stops it
+    //   flicking back and forth every loop. Make BANG_EXIT_ERROR bigger if it overshoots after a bang.
+    // USE_BANG_BANG = false: plain PIDF, exactly like before.
+    public static final boolean USE_BANG_BANG = true;
+    public static final double BANG_ENTER_ERROR = 100;   // ticks/s below target
+    public static final double BANG_EXIT_ERROR = 30;     // ticks/s below target
+    public static final double BANG_POWER = 1.0;         // motor power while banging
+
     double pollenSpeed = POLLEN_SPEED;
     CaseModes currentMode = CaseModes.OFF;
     boolean manualGateOpen = false;
     boolean rumbleEnabled = true;   // teleop rumbles when the shooter is up to speed; autos turn this off
     boolean shootReady = false;   // latched once the flywheels reach speed in SHOOT; cleared when leaving SHOOT
+    boolean bangActive = false;   // true while the bang-bang is driving the flywheel at full power
+    DcMotor.RunMode motorMode = DcMotor.RunMode.RUN_USING_ENCODER;   // last mode written, so it's only changed when needed
     PIDFCoefficients pollenPIDF = new PIDFCoefficients(268.4, 0, 0, 14.233); //200, 0, 12.2 // V3 values (was 180, 0, 0, 12.46 for shooting from the wall at 1330)
     // last 211,0,0,12,47
     Gamepad gamepad1; //what is this?
@@ -59,10 +73,10 @@ public class Shooter extends Subsystem {
         boolean gateOpen = false;
         switch(currentMode){
             case OFF:
-                pollenShooter.setVelocity(0);
+                driveFlywheel(0);
                 break;
             case SHOOT:
-                pollenShooter.setVelocity(pollenSpeed);
+                driveFlywheel(pollenSpeed);
                 //intake.setState(Intake.CaseModes.HALF_SPEED);
                 // Once both flywheels have reached speed, stay in the firing state until SHOOT is exited,
                 // even if the speed dips as balls pass through.
@@ -76,7 +90,7 @@ public class Shooter extends Subsystem {
                 }
                 break;
             case AUTO_SHOOT:
-                pollenShooter.setVelocity(pollenSpeed);
+                driveFlywheel(pollenSpeed);
                 //intake.setState(Intake.CaseModes.HALF_SPEED);
                 // Once both flywheels have reached speed, stay in the firing state until SHOOT is exited,
                 // even if the speed dips as balls pass through.
@@ -90,13 +104,13 @@ public class Shooter extends Subsystem {
                 }
                 break;
             case SHOOT_GATE_CLOSED:
-                pollenShooter.setVelocity(pollenSpeed);
+                driveFlywheel(pollenSpeed);
                 // doesn't touch the intake, so the driver keeps manual intake control
                 break;
             case REVERSE:
                 gateOpen = true;
                 intake.setState(Intake.CaseModes.REVERSE);
-                pollenShooter.setVelocity(-900);
+                driveFlywheel(-900);
                 break;
         }
         // The gates are written once per loop: open if the mode wants them open OR the driver is holding the manual override.
@@ -105,6 +119,42 @@ public class Shooter extends Subsystem {
         } else {
             closeGate();
         }
+    }
+
+    /**
+     * Spins the flywheel toward target (ticks/s) with bang-bang + PIDF (see USE_BANG_BANG). Every place that sets
+     * the flywheel speed goes through here.
+     */
+    private void driveFlywheel(double target) {
+        if (USE_BANG_BANG && target > 0) {
+            double error = target - getPollenShooterVelocity();   // positive = too slow
+            if (!bangActive && error > BANG_ENTER_ERROR) bangActive = true;
+            else if (bangActive && error < BANG_EXIT_ERROR) bangActive = false;
+        } else {
+            bangActive = false;   // stopping, reversing, or bang-bang turned off: always PIDF
+        }
+
+        if (bangActive) {
+            // Raw power needs RUN_WITHOUT_ENCODER: in RUN_USING_ENCODER, setPower() is a speed request, not power.
+            setMotorMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            pollenShooter.setPower(BANG_POWER);
+        } else {
+            setMotorMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            pollenShooter.setVelocity(target);
+        }
+    }
+
+    // Changes the motor's run mode only when it's different, so we don't send a mode change to the hub every loop.
+    private void setMotorMode(DcMotor.RunMode mode) {
+        if (mode != motorMode) {
+            pollenShooter.setMode(mode);
+            motorMode = mode;
+        }
+    }
+
+    /** True while bang-bang is running the flywheel at full power (for telemetry). */
+    public boolean isBangActive() {
+        return bangActive;
     }
 
     /** Turns the "up to speed" controller rumble on or off. On by default; autos turn this off. */
@@ -144,7 +194,7 @@ public class Shooter extends Subsystem {
     }
     public void setShooterSpeed(double pollenSpeed){
         this.pollenSpeed = pollenSpeed;
-        pollenShooter.setVelocity(pollenSpeed);
+        driveFlywheel(pollenSpeed);
     }
 //    public String telemetryUpdate() {
 //        return "Servo Position: " + hood.getPosition() + " \n ShooterMode: " + currentMode
