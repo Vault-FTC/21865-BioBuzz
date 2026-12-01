@@ -34,9 +34,10 @@ public class Shooter extends Subsystem {
     boolean manualGateOpen = false;
     boolean rumbleEnabled = true;   // teleop rumbles when the shooter is up to speed; autos turn this off
     boolean shootReady = false;   // latched once the flywheels reach speed in SHOOT; cleared when leaving SHOOT
-    PIDFCoefficients pollenPIDF = new PIDFCoefficients(211, 0, 0, 12.47); //200, 0, 12.2 // V3 values (was 180, 0, 0, 12.46 for shooting from the wall at 1330)
+    PIDFCoefficients pollenPIDF = new PIDFCoefficients(268.4, 0, 0, 14.233); //200, 0, 12.2 // V3 values (was 180, 0, 0, 12.46 for shooting from the wall at 1330)
+    // last 211,0,0,12,47
     Gamepad gamepad1; //what is this?
-
+    // 170.4, 14.233, 1240
     public Shooter(HardwareMap hardwareMap, Intake intake, Gamepad gamepad) {
         pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenShooter");
         pollenGate = hardwareMap.get(Servo.class, "pollenGate");
